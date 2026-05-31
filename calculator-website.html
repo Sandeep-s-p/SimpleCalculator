@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CalcHub — Free Online Calculators</title>
+  <meta name="description" content="Free online calculators for everyday needs — basic math, percentage, EMI loan, BMI, age, and more. Fast, accurate, and easy to use."/>
+  <meta name="keywords" content="online calculator, percentage calculator, EMI calculator, BMI calculator, age calculator, free calculator"/>
+
+  <!-- =====================================================
+       GOOGLE ADSENSE — Replace with your Publisher ID
+       <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+  ====================================================== -->
+
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0b0c10;
+      --surface: #13151a;
+      --surface2: #1c1f27;
+      --border: #2a2d38;
+      --accent: #f0c040;
+      --accent2: #4af0a0;
+      --text: #eef0f5;
+      --muted: #7a7f93;
+      --danger: #f04060;
+      --radius: 14px;
+      --font-head: 'Syne', sans-serif;
+      --font-mono: 'DM Mono', monospace;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-head);
+      min-height: 100vh;
+      background-image:
+        radial-gradient(ellipse 70% 40% at 80% 10%, rgba(240,192,64,0.07) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 40% at 10% 80%, rgba(74,240,160,0.05) 0%, transparent 60%);
+    }
+
+    /* ---- NAV ---- */
+    nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 40px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(11,12,16,0.8);
+      backdrop-filter: blur(12px);
+      position: sticky; top: 0; z-index: 100;
+    }
+    .logo { font-size: 1.5rem; font-weight: 800; letter-spacing: -1px; }
+    .logo span { color: var(--accent); }
+    .nav-tagline { font-family: var(--font-mono); font-size: .75rem; color: var(--muted); }
+
+    /* ---- AD BANNER TOP ---- */
+    .ad-banner {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: .75rem;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+    }
+    .ad-banner-top { height: 90px; margin: 24px 40px; }
+    .ad-banner-side { height: 250px; width: 100%; }
+    .ad-banner-bottom { height: 90px; margin: 0 40px 24px; }
+
+    /* ---- HERO ---- */
+    .hero {
+      text-align: center;
+      padding: 40px 20px 32px;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 800;
+      letter-spacing: -2px;
+      line-height: 1.1;
+    }
+    .hero h1 em { color: var(--accent); font-style: normal; }
+    .hero p { color: var(--muted); margin-top: 10px; font-family: var(--font-mono); font-size: .9rem; }
+
+    /* ---- TAB BAR ---- */
+    .tab-bar {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      justify-content: center;
+      padding: 0 40px 32px;
+    }
+    .tab-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: var(--font-head);
+      font-size: .85rem;
+      font-weight: 600;
+      padding: 8px 18px;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .tab-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .tab-btn.active { background: var(--accent); border-color: var(--accent); color: #0b0c10; }
+
+    /* ---- LAYOUT ---- */
+    .main-layout {
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: 32px;
+      padding: 0 40px 60px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    @media(max-width: 900px) {
+      .main-layout { grid-template-columns: 1fr; }
+      nav, .ad-banner-top, .ad-banner-bottom, .tab-bar { padding-left: 16px; padding-right: 16px; }
+      .main-layout { padding: 0 16px 40px; }
+    }
+
+    /* ---- CALCULATOR PANELS ---- */
+    .calc-panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px;
+      animation: fadeUp .3s ease;
+    }
+    .calc-panel.active { display: block; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .calc-panel h2 {
+      font-size: 1.4rem; font-weight: 700; margin-bottom: 24px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .calc-panel h2 .icon { font-size: 1.6rem; }
+
+    /* BASIC CALCULATOR */
+    .basic-display {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      text-align: right;
+    }
+    .display-expr { font-family: var(--font-mono); font-size: .85rem; color: var(--muted); min-height: 20px; }
+    .display-val  { font-family: var(--font-mono); font-size: 2.8rem; font-weight: 500; color: var(--text); letter-spacing: -1px; word-break: break-all; }
+    .btn-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+    }
+    .btn-calc {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--font-head);
+      font-size: 1.1rem;
+      font-weight: 600;
+      padding: 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .btn-calc:hover { background: var(--border); }
+    .btn-calc.op  { color: var(--accent); }
+    .btn-calc.eq  { background: var(--accent); color: #0b0c10; border-color: var(--accent); }
+    .btn-calc.eq:hover { filter: brightness(1.1); }
+    .btn-calc.clr { color: var(--danger); }
+    .btn-calc.zero { grid-column: span 2; }
+
+    /* FORM CALCS */
+    .field-group { margin-bottom: 20px; }
+    .field-group label { display: block; font-size: .82rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+    .field-group input, .field-group select {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      padding: 12px 16px;
+      border-radius: 8px;
+      outline: none;
+      transition: border-color .2s;
+    }
+    .field-group input:focus, .field-group select:focus { border-color: var(--accent); }
+    .field-group select option { background: var(--surface2); }
+
+    .calc-btn {
+      width: 100%;
+      background: var(--accent);
+      border: none; color: #0b0c10;
+      font-family: var(--font-head);
+      font-size: 1rem; font-weight: 700;
+      padding: 14px; border-radius: 10px;
+      cursor: pointer; transition: filter .2s;
+      letter-spacing: .02em;
+    }
+    .calc-btn:hover { filter: brightness(1.1); }
+
+    .result-box {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent2);
+      border-radius: 10px;
+      padding: 20px;
+      margin-top: 20px;
+      display: none;
+    }
+    .result-box.show { display: block; animation: fadeUp .3s ease; }
+    .result-box .result-label { font-family: var(--font-mono); font-size: .78rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 6px; }
+    .result-box .result-val { font-family: var(--font-mono); font-size: 1.8rem; font-weight: 500; color: var(--accent2); }
+    .result-box .result-sub { font-size: .85rem; color: var(--muted); margin-top: 8px; line-height: 1.6; }
+
+    /* SIDEBAR */
+    .sidebar { display: flex; flex-direction: column; gap: 20px; }
+    .tip-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .tip-box h3 { font-size: .9rem; font-weight: 700; margin-bottom: 12px; color: var(--accent); }
+    .tip-box ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .tip-box li { font-size: .82rem; color: var(--muted); padding-left: 12px; border-left: 2px solid var(--border); line-height: 1.5; }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 40px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: .75rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Calc<span>Hub</span></div>
+  <div class="nav-tagline">Free Online Calculators</div>
+</nav>
+
+<!-- AD TOP BANNER -->
+<div class="ad-banner ad-banner-top">
+  <!--
+    REPLACE THIS WITH YOUR ADSENSE LEADERBOARD (728x90) AD UNIT CODE:
+    <ins class="adsbygoogle" style="display:inline-block;width:728px;height:90px"
+         data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+         data-ad-slot="XXXXXXXXXX"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  -->
+  📢 Ad Space — 728×90 Leaderboard (Replace with AdSense code)
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <h1>Every Calculation,<br/><em>Instantly.</em></h1>
+  <p>// six free calculators • no sign-up • works on any device</p>
+</div>
+
+<!-- TABS -->
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('basic', this)">🔢 Basic</button>
+  <button class="tab-btn" onclick="switchTab('percentage', this)">📊 Percentage</button>
+  <button class="tab-btn" onclick="switchTab('emi', this)">🏦 EMI / Loan</button>
+  <button class="tab-btn" onclick="switchTab('bmi', this)">💪 BMI</button>
+  <button class="tab-btn" onclick="switchTab('age', this)">🎂 Age</button>
+  <button class="tab-btn" onclick="switchTab('discount', this)">🏷️ Discount</button>
+</div>
+
+<!-- MAIN LAYOUT -->
+<div class="main-layout">
+  <div>
+
+    <!-- ======== BASIC CALCULATOR ======== -->
+    <div class="calc-panel active" id="panel-basic">
+      <h2><span class="icon">🔢</span> Basic Calculator</h2>
+      <div class="basic-display">
+        <div class="display-expr" id="bc-expr"></div>
+        <div class="display-val" id="bc-display">0</div>
+      </div>
+      <div class="btn-grid">
+        <button class="btn-calc clr" onclick="bcAction('AC')">AC</button>
+        <button class="btn-calc op"  onclick="bcAction('+/-')">+/−</button>
+        <button class="btn-calc op"  onclick="bcAction('%')">%</button>
+        <button class="btn-calc op"  onclick="bcAction('/')">÷</button>
+        <button class="btn-calc"     onclick="bcAction('7')">7</button>
+        <button class="btn-calc"     onclick="bcAction('8')">8</button>
+        <button class="btn-calc"     onclick="bcAction('9')">9</button>
+        <button class="btn-calc op"  onclick="bcAction('*')">×</button>
+        <button class="btn-calc"     onclick="bcAction('4')">4</button>
+        <button class="btn-calc"     onclick="bcAction('5')">5</button>
+        <button class="btn-calc"     onclick="bcAction('6')">6</button>
+        <button class="btn-calc op"  onclick="bcAction('-')">−</button>
+        <button class="btn-calc"     onclick="bcAction('1')">1</button>
+        <button class="btn-calc"     onclick="bcAction('2')">2</button>
+        <button class="btn-calc"     onclick="bcAction('3')">3</button>
+        <button class="btn-calc op"  onclick="bcAction('+')">+</button>
+        <button class="btn-calc zero" onclick="bcAction('0')">0</button>
+        <button class="btn-calc"     onclick="bcAction('.')">.</button>
+        <button class="btn-calc eq"  onclick="bcAction('=')">=</button>
+      </div>
+    </div>
+
+    <!-- ======== PERCENTAGE ======== -->
+    <div class="calc-panel" id="panel-percentage">
+      <h2><span class="icon">📊</span> Percentage Calculator</h2>
+
+      <div class="field-group">
+        <label>What is</label>
+        <input type="number" id="pct-val" placeholder="e.g. 25"/>
+      </div>
+      <div class="field-group">
+        <label>% of</label>
+        <input type="number" id="pct-of" placeholder="e.g. 200"/>
+      </div>
+      <button class="calc-btn" onclick="calcPct()">Calculate</button>
+      <div class="result-box" id="pct-result">
+        <div class="result-label">Answer</div>
+        <div class="result-val" id="pct-ans"></div>
+        <div class="result-sub" id="pct-sub"></div>
+      </div>
+
+      <hr style="border-color:var(--border);margin:28px 0"/>
+
+      <h2 style="font-size:1.1rem">Percentage Change</h2>
+      <div class="field-group">
+        <label>Original Value</label>
+        <input type="number" id="chg-orig" placeholder="e.g. 500"/>
+      </div>
+      <div class="field-group">
+        <label>New Value</label>
+        <input type="number" id="chg-new" placeholder="e.g. 650"/>
+      </div>
+      <button class="calc-btn" onclick="calcChg()">Calculate Change</button>
+      <div class="result-box" id="chg-result">
+        <div class="result-label">Percentage Change</div>
+        <div class="result-val" id="chg-ans"></div>
+        <div class="result-sub" id="chg-sub"></div>
+      </div>
+    </div>
+
+    <!-- ======== EMI ======== -->
+    <div class="calc-panel" id="panel-emi">
+      <h2><span class="icon">🏦</span> EMI / Loan Calculator</h2>
+      <div class="field-group">
+        <label>Loan Amount (₹)</label>
+        <input type="number" id="emi-principal" placeholder="e.g. 500000"/>
+      </div>
+      <div class="field-group">
+        <label>Annual Interest Rate (%)</label>
+        <input type="number" id="emi-rate" placeholder="e.g. 8.5" step="0.1"/>
+      </div>
+      <div class="field-group">
+        <label>Loan Tenure</label>
+        <input type="number" id="emi-tenure" placeholder="e.g. 5"/>
+      </div>
+      <div class="field-group">
+        <label>Tenure Type</label>
+        <select id="emi-type">
+          <option value="years">Years</option>
+          <option value="months">Months</option>
+        </select>
+      </div>
+      <button class="calc-btn" onclick="calcEMI()">Calculate EMI</button>
+      <div class="result-box" id="emi-result">
+        <div class="result-label">Monthly EMI</div>
+        <div class="result-val" id="emi-ans"></div>
+        <div class="result-sub" id="emi-sub"></div>
+      </div>
+    </div>
+
+    <!-- ======== BMI ======== -->
+    <div class="calc-panel" id="panel-bmi">
+      <h2><span class="icon">💪</span> BMI Calculator</h2>
+      <div class="field-group">
+        <label>Height (cm)</label>
+        <input type="number" id="bmi-height" placeholder="e.g. 170"/>
+      </div>
+      <div class="field-group">
+        <label>Weight (kg)</label>
+        <input type="number" id="bmi-weight" placeholder="e.g. 65"/>
+      </div>
+      <button class="calc-btn" onclick="calcBMI()">Calculate BMI</button>
+      <div class="result-box" id="bmi-result">
+        <div class="result-label">Your BMI</div>
+        <div class="result-val" id="bmi-ans"></div>
+        <div class="result-sub" id="bmi-sub"></div>
+      </div>
+    </div>
+
+    <!-- ======== AGE ======== -->
+    <div class="calc-panel" id="panel-age">
+      <h2><span class="icon">🎂</span> Age Calculator</h2>
+      <div class="field-group">
+        <label>Date of Birth</label>
+        <input type="date" id="age-dob"/>
+      </div>
+      <div class="field-group">
+        <label>Calculate Age As Of</label>
+        <input type="date" id="age-ref"/>
+      </div>
+      <button class="calc-btn" onclick="calcAge()">Calculate Age</button>
+      <div class="result-box" id="age-result">
+        <div class="result-label">Your Age</div>
+        <div class="result-val" id="age-ans"></div>
+        <div class="result-sub" id="age-sub"></div>
+      </div>
+    </div>
+
+    <!-- ======== DISCOUNT ======== -->
+    <div class="calc-panel" id="panel-discount">
+      <h2><span class="icon">🏷️</span> Discount Calculator</h2>
+      <div class="field-group">
+        <label>Original Price (₹)</label>
+        <input type="number" id="dis-price" placeholder="e.g. 2499"/>
+      </div>
+      <div class="field-group">
+        <label>Discount (%)</label>
+        <input type="number" id="dis-pct" placeholder="e.g. 30"/>
+      </div>
+      <button class="calc-btn" onclick="calcDiscount()">Calculate Savings</button>
+      <div class="result-box" id="dis-result">
+        <div class="result-label">Price After Discount</div>
+        <div class="result-val" id="dis-ans"></div>
+        <div class="result-sub" id="dis-sub"></div>
+      </div>
+    </div>
+
+  </div><!-- /left col -->
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+
+    <!-- AD SIDEBAR -->
+    <div class="ad-banner ad-banner-side">
+      <!--
+        REPLACE WITH ADSENSE RECTANGLE (300×250) AD UNIT:
+        <ins class="adsbygoogle" style="display:inline-block;width:300px;height:250px"
+             data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+             data-ad-slot="XXXXXXXXXX"></ins>
+        <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+      -->
+      📢 Ad Space<br/>300×250 Rectangle
+    </div>
+
+    <div class="tip-box" id="sidebar-tips">
+      <h3>💡 Tips</h3>
+      <ul id="tips-list">
+        <li>Press AC to reset the display to 0</li>
+        <li>Use % key to quickly find percentages</li>
+        <li>Use +/− to toggle positive / negative</li>
+      </ul>
+    </div>
+
+    <!-- SECOND AD SIDEBAR -->
+    <div class="ad-banner ad-banner-side" style="height:200px">
+      <!--
+        REPLACE WITH ADSENSE AD UNIT (300×200):
+      -->
+      📢 Ad Space<br/>300×200
+    </div>
+
+    <div class="tip-box">
+      <h3>📋 Quick Formulas</h3>
+      <ul>
+        <li><strong>EMI</strong> = P × r × (1+r)ⁿ ÷ ((1+r)ⁿ−1)</li>
+        <li><strong>BMI</strong> = Weight(kg) ÷ Height(m)²</li>
+        <li><strong>% Change</strong> = (New−Old) ÷ Old × 100</li>
+      </ul>
+    </div>
+
+  </div>
+</div><!-- /main-layout -->
+
+<!-- AD BOTTOM BANNER -->
+<div class="ad-banner ad-banner-bottom">
+  <!--
+    REPLACE WITH ADSENSE LEADERBOARD (728x90):
+    <ins class="adsbygoogle" style="display:inline-block;width:728px;height:90px"
+         data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+         data-ad-slot="XXXXXXXXXX"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  -->
+  📢 Ad Space — 728×90 Leaderboard (Bottom)
+</div>
+
+<footer>
+  © 2025 CalcHub — Free Online Calculators &nbsp;|&nbsp; Fast, Accurate &amp; Always Free
+</footer>
+
+<!-- =================== SCRIPTS =================== -->
+<script>
+// ---- TAB SWITCHER ----
+const tips = {
+  basic:      ['Press AC to clear everything', 'Use % to calculate percentages quickly', 'Keyboard input works too!'],
+  percentage: ['E.g.: What is 15% of 400? → 60', '% change: sales up from 100 to 120 = 20%', 'Great for tax and tip calculations'],
+  emi:        ['Lower rate = lower EMI', 'Total interest = (EMI × months) − principal', 'Prepaying early saves a lot of interest'],
+  bmi:        ['BMI < 18.5 = Underweight', 'BMI 18.5–24.9 = Normal weight', 'BMI 25–29.9 = Overweight, 30+ = Obese'],
+  age:        ['Useful for government forms', 'Instantly find age in years, months, days', 'Set "As of" date to a future date too'],
+  discount:   ['Combine two discounts: apply one then the other', 'Always check the effective discount vs. original', 'Cashback adds to discount savings'],
+};
+function switchTab(id, btn) {
+  document.querySelectorAll('.calc-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  btn.classList.add('active');
+  const list = document.getElementById('tips-list');
+  list.innerHTML = (tips[id] || []).map(t => `<li>${t}</li>`).join('');
+}
+
+// ---- BASIC CALCULATOR ----
+let bcVal = '0', bcExpr = '', bcOp = null, bcPrev = null, bcReset = false;
+function bcDisplay() {
+  document.getElementById('bc-display').textContent = parseFloat(bcVal).toLocaleString('en-IN', {maximumFractionDigits: 10});
+  document.getElementById('bc-expr').textContent = bcExpr;
+}
+function bcAction(k) {
+  if ('0123456789'.includes(k)) {
+    if (bcReset || bcVal === '0') { bcVal = k; bcReset = false; }
+    else if (bcVal.length < 16) bcVal += k;
+  } else if (k === '.') {
+    if (bcReset) { bcVal = '0.'; bcReset = false; }
+    else if (!bcVal.includes('.')) bcVal += '.';
+  } else if (k === 'AC') {
+    bcVal = '0'; bcExpr = ''; bcOp = null; bcPrev = null; bcReset = false;
+  } else if (k === '+/-') {
+    bcVal = bcVal.startsWith('-') ? bcVal.slice(1) : '-' + bcVal;
+  } else if (k === '%') {
+    bcVal = String(parseFloat(bcVal) / 100);
+  } else if (['+','-','*','/'].includes(k)) {
+    bcPrev = parseFloat(bcVal); bcOp = k; bcReset = true;
+    const sym = k === '*' ? '×' : k === '/' ? '÷' : k;
+    bcExpr = bcPrev + ' ' + sym;
+  } else if (k === '=') {
+    if (bcOp && bcPrev !== null) {
+      const cur = parseFloat(bcVal);
+      const sym = bcOp === '*' ? '×' : bcOp === '/' ? '÷' : bcOp;
+      bcExpr = bcPrev + ' ' + sym + ' ' + cur + ' =';
+      let r;
+      if (bcOp === '+') r = bcPrev + cur;
+      else if (bcOp === '-') r = bcPrev - cur;
+      else if (bcOp === '*') r = bcPrev * cur;
+      else if (bcOp === '/') r = cur !== 0 ? bcPrev / cur : 'Error';
+      bcVal = String(r); bcOp = null; bcPrev = null; bcReset = true;
+    }
+  }
+  bcDisplay();
+}
+document.addEventListener('keydown', e => {
+  const map = {'0':'0','1':'1','2':'2','3':'3','4':'4','5':'5','6':'6','7':'7','8':'8','9':'9',
+    '.':'.','Enter':'=','Backspace':'AC','+':'+','-':'-','*':'*','/':'/'};
+  if (map[e.key] && document.getElementById('panel-basic').classList.contains('active')) {
+    e.preventDefault(); bcAction(map[e.key]);
+  }
+});
+
+// ---- PERCENTAGE ----
+function calcPct() {
+  const v = parseFloat(document.getElementById('pct-val').value);
+  const o = parseFloat(document.getElementById('pct-of').value);
+  if (isNaN(v)||isNaN(o)) return alert('Please enter valid numbers.');
+  const ans = (v/100)*o;
+  show('pct-result', 'pct-ans', fmt(ans), `${v}% of ${fmt(o)} = ${fmt(ans)}`);
+}
+function calcChg() {
+  const orig = parseFloat(document.getElementById('chg-orig').value);
+  const nw   = parseFloat(document.getElementById('chg-new').value);
+  if (isNaN(orig)||isNaN(nw)||orig===0) return alert('Please enter valid numbers.');
+  const chg = ((nw-orig)/orig)*100;
+  const dir = chg >= 0 ? '📈 Increase' : '📉 Decrease';
+  show('chg-result', 'chg-ans', Math.abs(chg).toFixed(2) + '%', `${dir} from ${fmt(orig)} to ${fmt(nw)}`);
+}
+
+// ---- EMI ----
+function calcEMI() {
+  const P = parseFloat(document.getElementById('emi-principal').value);
+  const r = parseFloat(document.getElementById('emi-rate').value);
+  let n  = parseFloat(document.getElementById('emi-tenure').value);
+  const t = document.getElementById('emi-type').value;
+  if (isNaN(P)||isNaN(r)||isNaN(n)) return alert('Please fill all fields.');
+  if (t === 'years') n *= 12;
+  const mRate = r / 12 / 100;
+  const emi = mRate === 0 ? P/n : P * mRate * Math.pow(1+mRate,n) / (Math.pow(1+mRate,n)-1);
+  const total = emi * n;
+  const interest = total - P;
+  show('emi-result','emi-ans','₹ ' + fmt(emi),
+    `Total Payment: ₹${fmt(total)}\nTotal Interest: ₹${fmt(interest)}\nTenure: ${n} months`);
+}
+
+// ---- BMI ----
+function calcBMI() {
+  const h = parseFloat(document.getElementById('bmi-height').value)/100;
+  const w = parseFloat(document.getElementById('bmi-weight').value);
+  if (isNaN(h)||isNaN(w)||h<=0) return alert('Please enter valid values.');
+  const bmi = w/(h*h);
+  let cat;
+  if (bmi < 18.5) cat = '⚠️ Underweight';
+  else if (bmi < 25) cat = '✅ Normal Weight';
+  else if (bmi < 30) cat = '⚠️ Overweight';
+  else cat = '🔴 Obese';
+  show('bmi-result','bmi-ans', bmi.toFixed(1), `Category: ${cat}\nHealthy range: 18.5 – 24.9`);
+}
+
+// ---- AGE ----
+function calcAge() {
+  const dob = new Date(document.getElementById('age-dob').value);
+  const ref = new Date(document.getElementById('age-ref').value || Date.now());
+  if (isNaN(dob)) return alert('Please select a date of birth.');
+  let y = ref.getFullYear()-dob.getFullYear();
+  let m = ref.getMonth()-dob.getMonth();
+  let d = ref.getDate()-dob.getDate();
+  if (d < 0) { m--; d += new Date(ref.getFullYear(), ref.getMonth(), 0).getDate(); }
+  if (m < 0) { y--; m += 12; }
+  const totalDays = Math.floor((ref-dob)/(1000*60*60*24));
+  show('age-result','age-ans', `${y} yrs ${m} mo ${d} d`,
+    `Total days lived: ${totalDays.toLocaleString('en-IN')}\nNext birthday in: ${nextBirthday(dob, ref)} days`);
+}
+function nextBirthday(dob, ref) {
+  const next = new Date(ref.getFullYear(), dob.getMonth(), dob.getDate());
+  if (next <= ref) next.setFullYear(next.getFullYear()+1);
+  return Math.ceil((next-ref)/(1000*60*60*24));
+}
+
+// ---- DISCOUNT ----
+function calcDiscount() {
+  const p = parseFloat(document.getElementById('dis-price').value);
+  const d = parseFloat(document.getElementById('dis-pct').value);
+  if (isNaN(p)||isNaN(d)) return alert('Please enter valid numbers.');
+  const savings = (d/100)*p;
+  const final   = p - savings;
+  show('dis-result','dis-ans', '₹ ' + fmt(final),
+    `You save: ₹${fmt(savings)} (${d}% off)\nOriginal price: ₹${fmt(p)}`);
+}
+
+// ---- HELPERS ----
+function fmt(n) { return parseFloat(n.toFixed(2)).toLocaleString('en-IN'); }
+function show(boxId, valId, val, sub) {
+  document.getElementById(valId).textContent = val;
+  document.getElementById(boxId.replace('-result','') + '-sub') && (document.getElementById(boxId.replace('-result','') + '-sub').innerHTML = sub.replace(/\n/g,'<br/>'));
+  // find sub element inside the box
+  const box = document.getElementById(boxId);
+  box.querySelector('.result-sub').innerHTML = sub.replace(/\n/g,'<br/>');
+  box.classList.add('show');
+}
+
+// Set today as default for age ref
+document.getElementById('age-ref').valueAsDate = new Date();
+</script>
+</body>
+</html>
